@@ -17,24 +17,16 @@ public class OrderController: ControllerBase
     [Route("PlaceOrder")]
     public async Task<IActionResult> AddOrder(OrderDto orderDto)
     {
-        try
-        {
             orderDto.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             await _orderService.AddOrder(orderDto);
             return Ok();
 
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        
     }
 
     [HttpGet("GetByUserId")]
     public async Task<IActionResult> GetOrderByUserId()
     {
-        try
-        {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             var orders = await _orderService.GetOrderByUserId(userId);
@@ -45,17 +37,12 @@ public class OrderController: ControllerBase
                 Message = "Orders Fetched Successfully",
                 Data = orders
             });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        
     }
     [HttpGet("GetOrderDetailById")]
     public async Task<IActionResult> GetOrderDetailById(int id)
     {
-        try
-        {
+        
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var order = await _orderService.GetOrderDetailById(id, userId);
 
@@ -65,11 +52,7 @@ public class OrderController: ControllerBase
                 Message = "Order detail fetched successfully",
                 Data = order
             });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        
         
     }
 }

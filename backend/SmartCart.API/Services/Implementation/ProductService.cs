@@ -178,7 +178,7 @@ Jaise hi khana ready hoga, waiter wapas aayega aur aapka order (method) wahi se 
             var product = await _productRepo.GetProductQueryById(id).FirstOrDefaultAsync();
             if(product == null)
             {
-                throw new Exception("Product not found");
+                throw new NotFoundException("Product not found");
             }
             productDto = new ProductDto
             {
@@ -203,7 +203,7 @@ Jaise hi khana ready hoga, waiter wapas aayega aur aapka order (method) wahi se 
         if (!await IsCategoryExist(productDto.CategoryId))
         {
             _logger.LogError("Category Not Exist exception occur in add product");
-            throw new Exception("Category does not exist");
+            throw new BadRequestException("Category does not exist");
         }
         var product = new Product
         {
@@ -237,7 +237,7 @@ Jaise hi khana ready hoga, waiter wapas aayega aur aapka order (method) wahi se 
         if (!await IsCategoryExist(productDto.CategoryId))
         {
             _logger.LogError("Category Not Exist exception occur in update product");
-            throw new Exception("Category does not exist");
+            throw new BadRequestException("Category does not exist");
         }
         // product = new Product
         // {
@@ -353,7 +353,7 @@ Jaise hi khana ready hoga, waiter wapas aayega aur aapka order (method) wahi se 
             
             if(product == null)
             {
-                throw new Exception("Product not found or you are not authorize to update this product");
+                throw new NotFoundException("Product not found or you are not authorize to update this product");
             }
             var productDto = new ProductDto
             {

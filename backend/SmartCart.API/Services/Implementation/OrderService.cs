@@ -25,12 +25,11 @@ public class OrderService :IOrderService
         var cart = await _context.Carts.Include(c => c.CartItems)
                                         .FirstOrDefaultAsync(c => c.Id == orderDto.CartId && c.UserId == orderDto.UserId);
 
-        try
-        {
+       
             //step2 Cart is empty or not
             if (cart == null || !cart.CartItems.Any())
             {
-                throw new Exception("Cart is empty");
+                throw new BadRequestException("Cart is empty");
             }
             //step 3 copy cart item into order item
 
@@ -57,12 +56,7 @@ public class OrderService :IOrderService
             //Transcation is committed
 
             return order;
-        }
-        catch( Exception ex)
-        {
-            // await transaction.RollbackAsync();
-            throw;
-        }
+        
     }
 
     public async Task<List<OrderResponseDto>> GetOrderByUserId(string userId)

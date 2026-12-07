@@ -17,8 +17,7 @@ public class CategoryController : ControllerBase
     [Route("GetAll")]
     public async Task<IActionResult> GetAllCategory()
     {
-        try
-        {
+        
 
             var allCategory = await _iCategoryService.GetAllAsync();
             // return Ok(allCategory);
@@ -28,11 +27,7 @@ public class CategoryController : ControllerBase
                 Message = "Category Fetched Successfully",
                 Data = allCategory
             });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        
     }
 
     [HttpPost]
@@ -40,8 +35,7 @@ public class CategoryController : ControllerBase
     [Route("Add")]
     public async Task<IActionResult> AddNewCategory([FromBody]CategoryDto categoryDto) 
     {
-        try
-        {
+        
             //////FromBody is by default if we use [ApiController] attribute on above of Controller Name// 
             categoryDto.UserId =User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             await _iCategoryService.AddAsync(categoryDto);
@@ -51,18 +45,13 @@ public class CategoryController : ControllerBase
                 Message="Category Added Successfully",
                 Data = categoryDto
             });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        
     }
     [HttpPut]
     [Route("Update")]
     public async Task<IActionResult> UpdateCategory([FromBody] CategoryDto categoryDto)
     {
-        try
-        {
+        
             categoryDto.UserId =User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             await _iCategoryService.Update(categoryDto);
             return Ok(new ApiResponse<CategoryDto>()
@@ -71,28 +60,17 @@ public class CategoryController : ControllerBase
                 Data = categoryDto,
                 Message = "Category Updated Successfully"
             });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        
+        
     }
     [HttpDelete]
     [Route("Delete")]
     [Authorize(Roles ="Admin,Manager")]
     public async  Task<IActionResult> DeleteCategory(int id)
     {
-        try
-        {
-            await _iCategoryService.DeleteAsync(id);
+             await _iCategoryService.DeleteAsync(id);
             return Ok();
-            
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        
+                
     }
 
     

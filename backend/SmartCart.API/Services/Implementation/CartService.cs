@@ -11,25 +11,15 @@ public class CartService : ICartService
     }
     public Task<IEnumerable<Cart>> GetCarts()
     {
-        try
-        {
+        
             return _cartRepository.GetCarts();
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        
     }
     public Task<Cart> GetCartById(int id)
     {
-        try
-        {
+        
             return _cartRepository.GetCartById(id);
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        
     }
     public async Task<CartResponseDto> GetCartByUserId(string userId)
     {
@@ -63,8 +53,7 @@ public class CartService : ICartService
     }
     public async Task AddItemIntoCart(CartItemDto cartItemDto)
     {
-        try
-        {
+        
 
             var product = await _productRepository.GetByIdAsync(cartItemDto.ProductId);
             if (product == null)
@@ -102,11 +91,7 @@ public class CartService : ICartService
                 existCartItem.Quantity = existCartItem.Quantity + 1;
                 await _cartRepository.UpdateItemQuantityIntoCart(existCartItem);
             }
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        
 
 
 
@@ -120,8 +105,7 @@ public class CartService : ICartService
     }
     public async Task RemoveItemFromCart(CartItemDto cartItemDto)
     {
-        try
-        {
+        
             var existCartItem = await _cartRepository.GetCartItemsByCartId(cartItemDto.CartId, cartItemDto.ProductId);
             if (existCartItem == null)
             {
@@ -131,16 +115,11 @@ public class CartService : ICartService
             {
                 await _cartRepository.RemoveItemFromCart(existCartItem);
             }
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        
     }
     public async Task  UpdateItemQuantityIntoCart(UpdateCartItemDto dto)
     {
-        try
-        {
+        
             var existCartItem = await _cartRepository.GetCartItemsByCartId(dto.CartId, dto.ProductId);
             if (existCartItem == null)
             {
@@ -151,11 +130,7 @@ public class CartService : ICartService
                 existCartItem.Quantity = dto.Quantity;
                 await _cartRepository.UpdateItemQuantityIntoCart(existCartItem);
             }
-        }
-        catch (Exception ex)
-        {
-            throw;
-        }
+        
     }
 
 }

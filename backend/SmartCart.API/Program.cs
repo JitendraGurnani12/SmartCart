@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
+using Microsoft.OpenApi;
 
 Log.Logger = new LoggerConfiguration().MinimumLevel.Information().
                 WriteTo.Console().WriteTo.File("logs/log.txt", rollingInterval: RollingInterval.Hour)
@@ -19,7 +20,24 @@ builder.Services.AddControllers().AddJsonOptions(options =>
     });;
 
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen();
+// builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Sirf token paste karo (Bearer likhne ki zaroorat nahi)"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+    });
+});
 
 //Register the Dbcontext start //
 builder.Services.AddDbContext<AppDbContext>(sqlServer=>
@@ -86,6 +104,34 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(key)
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        // Token nahi hai ya galat/expired hai → 401
+        OnChallenge = async context =>
+        {
+            context.HandleResponse();   // default khaali response rokta hai
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Please login to continue."
+            });
+        },
+
+        // Token sahi hai par role allowed nahi → 403
+        OnForbidden = async context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "You are not authorized to perform this action."
+            });
+        }
+    };
 });
 //Configure the Jwt Barrer token functionality end//    
 
@@ -94,6 +140,7 @@ var app = builder.Build();
 
     
 app.UseCors("AllowAnyOrigins");
+app.UseMiddleware<ExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -106,7 +153,6 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseMiddleware<ExceptionMiddleware>();
 app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {

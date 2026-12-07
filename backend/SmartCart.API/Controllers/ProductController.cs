@@ -38,8 +38,7 @@ public class ProductController : ControllerBase
     [Route("GetAll")]
     public async Task< IActionResult> GetAllProduct(int page,int pageSize=8,string? search="" , int? categoryId=null)
     {
-        try
-        {
+        
             _logger.LogInformation("Start Fetching the All Products From Controller ");
             var allProduct = await _iProductService.GetAllAsync(page, pageSize, search, categoryId );
             
@@ -50,31 +49,20 @@ public class ProductController : ControllerBase
                 Message ="Product Fetched",
                 Data = allProduct
             });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Error occurs while  Fetching the All Products From Controller ");
-            return BadRequest(ex.Message);
-        }
+        
     }
     [HttpGet]
     // [AllowAnonymous]
     [Route("GetById")]
     public async Task< IActionResult> GetProductById(int productId)
     {
-        try
-        {
+        
             _logger.LogInformation("Start Fetching the Product Detail From Controller ");
             var productDetail = await _iProductService.GetByIdAsync(productId);
             
             _logger.LogInformation("End Fetching the Product Detail From Controller ");
             return Ok(productDetail);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Error occurs while  Fetching the Product Detail From Controller ");
-            return BadRequest(ex.Message);
-        }
+        
     }
 
     [HttpPost]
@@ -82,8 +70,7 @@ public class ProductController : ControllerBase
     [Route("Add")]
     public async Task<IActionResult> AddNewProduct( [FromForm] ProductDto productDto,IFormFile? image)
     {
-        try
-        {
+        
             var userId =User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             if (string.IsNullOrEmpty(userId))
             {
@@ -108,12 +95,7 @@ public class ProductController : ControllerBase
                 Success = true,
                 Message = "Product Added Successfully"
             }); 
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Error occurs while  adding the Products ");
-           return BadRequest(ex.Message);
-        }
+        
     }
 
     [HttpPut]
@@ -121,8 +103,7 @@ public class ProductController : ControllerBase
     [Route("Update")]
     public async Task<IActionResult> UpdateProduct( [FromForm] ProductDto productDto,IFormFile? image)
     {
-        try
-        {
+        
             var userId =User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
             if (string.IsNullOrEmpty(userId))
             {
@@ -145,11 +126,7 @@ public class ProductController : ControllerBase
                 Success = true,
                 Message = "Product Updated Successfully"
             }); 
-        }
-        catch (Exception ex)
-        {
-           return BadRequest(ex.Message);
-        }
+        
     }
 
     [HttpDelete]
@@ -157,8 +134,7 @@ public class ProductController : ControllerBase
     [Route("Delete/{id}")]
     public async Task<IActionResult> DeleteProduct(int id)
     {
-        try
-        {
+        
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var isAdmin = User.IsInRole("Admin");
             await _iProductService.DeleteAsync( id, userId,isAdmin);
@@ -169,12 +145,7 @@ public class ProductController : ControllerBase
                 Message = "Product deleted successfully",
                 Data = null
             });
-        }
-        catch (Exception ex)
-        {   
-            _logger.LogError(ex,"Error occurred while deleting product {ProductId}", id);
-            return BadRequest(ex.Message);
-        }
+        
     }
 
     [HttpGet]
@@ -199,20 +170,14 @@ public class ProductController : ControllerBase
     [Route("GetMyProductById")]
     public async Task< IActionResult> GetMyProductById(int productId)
     {
-        try
-        {
+        
             _logger.LogInformation("Start Fetching the Product Detail From Controller ");
             var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var productDetail = await _iProductService.GetMyProductByIdAsync(sellerId,productId);
             
             _logger.LogInformation("End Fetching the Product Detail From Controller ");
             return Ok(productDetail);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Error occurs while  Fetching the Product Detail From Controller ");
-            return BadRequest(ex.Message);
-        }
+        
     }
 
 
