@@ -25,5 +25,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Product>()
             .Property(p => p.Price)
             .HasPrecision(18, 2);
+
+        builder.Entity<OrderItem>()
+                .Property(oi => oi.UnitPrice)
+                .HasPrecision(18, 2);
     }
 }

@@ -23,6 +23,7 @@ public class OrderService :IOrderService
     {
         //step 1 Check cart Items
         var cart = await _context.Carts.Include(c => c.CartItems)
+                                        .ThenInclude(c=>c.Product)
                                         .FirstOrDefaultAsync(c => c.Id == orderDto.CartId && c.UserId == orderDto.UserId);
 
        
@@ -36,7 +37,8 @@ public class OrderService :IOrderService
             var orderItems = cart.CartItems.Select(ci => new OrderItem
             {
                 ProductId = ci.ProductId,
-                Quantity = ci.Quantity
+                Quantity = ci.Quantity,
+                UnitPrice = ci.Product.Price
             }).ToList();
             //step 4 --create Orderrrr
             var order = new Order
@@ -78,7 +80,8 @@ public class OrderService :IOrderService
                 {
                     ProductId = item.ProductId,
                     ProductName = item.Product.Name,
-                    Price = item.Product.Price,
+                    // Price = item.Product.Price,
+                    Price = item.UnitPrice,
                     ImageUrl = item.Product.ImageUrl,
                     Quantity = item.Quantity
                 }).ToList()
@@ -108,7 +111,8 @@ public class OrderService :IOrderService
                 {
                     ProductId = item.ProductId,
                     ProductName = item.Product.Name,
-                    Price = item.Product.Price,
+                    // Price = item.Product.Price,
+                    Price = item.UnitPrice,
                     ImageUrl = item.Product.ImageUrl,
                     Quantity = item.Quantity
                 }).ToList()
