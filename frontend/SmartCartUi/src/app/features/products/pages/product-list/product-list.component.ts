@@ -87,15 +87,17 @@ export class ProductListComponent {
   get totalPages(): number {
     return Math.ceil(this.totalRecords / this.pageSize);
   }
-
+  addingProductId: number | null = null;
   addToCart(productId :number): void {
-  
+    this.addingProductId = productId;
     this.cartService.addToCart(productId).subscribe({ next: () => {
+      this.addingProductId = null;
           this.toasterService.showSuccessToast("Product Added into cart");
           this.cartService.refreshCartCount();
         },
         error: (error) => {
           console.error(error);
+          this.addingProductId = null;
           this.toasterService.showWarningToast(error);
         }
       });

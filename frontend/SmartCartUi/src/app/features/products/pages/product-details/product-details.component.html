@@ -45,7 +45,7 @@
 
         <button
           class="btn btn-success btn-lg me-2"
-          (click)="addToCart()">
+          (click)="addToCart()" [disabled]="addingProductId === this.productDetail.id">
 
           Add To Cart
 

@@ -79,7 +79,7 @@
               View Details
             </button>
 
-            <button class="btn btn-success" (click)="addToCart(product.id)">
+            <button class="btn btn-success" (click)="addToCart(product.id)" [disabled]="addingProductId === product.id" >
               Add To Cart
             </button>
 

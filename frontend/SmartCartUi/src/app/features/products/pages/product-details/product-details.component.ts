@@ -29,14 +29,16 @@ export class ProductDetailsComponent
       console.log(this.productDetail);
     })
   }
-
+  addingProductId: number | null = null;
   addToCart(): void {
-  
+    this.addingProductId = this.productDetail.id;
     this.cartService.addToCart(this.productDetail.id).subscribe({ next: (data) => {
           this.toasterService.showSuccessToast("Product added into cart");
+          this.addingProductId = null;
           this.cartService.refreshCartCount();
         },
         error: (error) => {
+          this.addingProductId = null;
           this.toasterService.showWarningToast(error);
         }
       });

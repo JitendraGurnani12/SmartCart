@@ -39,5 +39,17 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Order>()
             .Property(o => o.TotalAmount)
             .HasPrecision(18, 2);
+
+        builder.Entity<CartItem>()
+                .HasIndex(ci => new { ci.CartId, ci.ProductId })
+                .IsUnique();
+                
+        builder.Entity<Cart>()
+                .Property(c => c.UserId)
+                .HasMaxLength(450);
+
+        builder.Entity<Cart>()
+                .HasIndex(c => c.UserId)
+                .IsUnique();        
     }
 }
