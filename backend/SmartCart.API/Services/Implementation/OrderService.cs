@@ -45,6 +45,8 @@ public class OrderService :IOrderService
             {
                 UserId = orderDto.UserId,
                 CreatedAt = DateTime.UtcNow,
+                Status = OrderStatus.Pending,
+                TotalAmount = orderItems.Sum(i=>i.UnitPrice * i.Quantity),
                 OrderItems = orderItems
             };
 
@@ -74,6 +76,8 @@ public class OrderService :IOrderService
         {
             Id = order.Id,
             CreatedAt = order.CreatedAt,
+            Status = order.Status.ToString(),
+            TotalAmount = order.TotalAmount,
 
             OrderItems = order.OrderItems.Select(item =>
                 new OrderItemResponseDto

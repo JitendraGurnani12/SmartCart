@@ -29,5 +29,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<OrderItem>()
                 .Property(oi => oi.UnitPrice)
                 .HasPrecision(18, 2);
+
+
+        builder.Entity<Order>()
+                .Property(o => o.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+        builder.Entity<Order>()
+            .Property(o => o.TotalAmount)
+            .HasPrecision(18, 2);
     }
 }
