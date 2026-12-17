@@ -68,6 +68,8 @@ public class ExceptionMiddleware
                     => (StatusCodes.Status404NotFound, ex.Message),
                 BadRequestException or ArgumentException
                     => (StatusCodes.Status400BadRequest, ex.Message),
+                ConflictException
+                    => (StatusCodes.Status409Conflict, ex.Message),    
                 UnauthorizedAccessException
                     => (StatusCodes.Status403Forbidden, "You are not allowed to perform this action."),
                 _ => (StatusCodes.Status500InternalServerError,

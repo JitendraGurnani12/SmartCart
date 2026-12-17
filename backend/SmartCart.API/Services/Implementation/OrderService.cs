@@ -19,7 +19,7 @@ public class OrderService :IOrderService
     // //if even one db operation fail then all things should be roll back
     // BIG DESIGN RULE
     //Transactions should be handled in Service Layer, not Repository
-    public async Task<Order> AddOrder(OrderDto orderDto)
+    public async Task<int> AddOrder(OrderDto orderDto)
     {
         //step 1 Check cart Items
         var cart = await _context.Carts.Include(c => c.CartItems)
@@ -54,13 +54,21 @@ public class OrderService :IOrderService
 
             //Clear the cartitems
             _context.CartItems.RemoveRange(cart.CartItems);
+            try
+            {
 
-            //do all changes into db
-            await _context.SaveChangesAsync();
-            //Transcation is committed
+                //do all changes into db
+                await _context.SaveChangesAsync();
+                //Transcation is committed
+            }
+            catch (Exception ex)
+            {
+                throw new ConflictException("This cart was already processed. Please check your orders.");
+            }
 
-            return order;
-        
+        // return order;
+        return order.Id;
+
     }
 
     public async Task<List<OrderResponseDto>> GetOrderByUserId(string userId)
@@ -109,6 +117,8 @@ public class OrderService :IOrderService
         {
              Id = order.Id,
             CreatedAt = order.CreatedAt,
+            Status = order.Status.ToString(),
+            TotalAmount = order.TotalAmount,
 
             OrderItems = order.OrderItems.Select(item =>
                 new OrderItemResponseDto

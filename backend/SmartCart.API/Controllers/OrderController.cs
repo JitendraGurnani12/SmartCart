@@ -18,10 +18,15 @@ public class OrderController: ControllerBase
     public async Task<IActionResult> AddOrder(OrderDto orderDto)
     {
             orderDto.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            await _orderService.AddOrder(orderDto);
-            return Ok();
+            var orderId = await _orderService.AddOrder(orderDto);
+            return Ok(new ApiResponse<int>
+            {
+                Success = true,
+                Message = "Order placed successfully",
+                Data = orderId
+            });
 
-        
+
     }
 
     [HttpGet("GetByUserId")]

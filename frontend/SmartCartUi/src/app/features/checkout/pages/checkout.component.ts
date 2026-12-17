@@ -51,16 +51,19 @@ export class CheckoutComponent implements OnInit {
     );
   }
 
-  
-  placeOrder(): void 
-  {
+  isPlacingOrder = false;
+  placeOrder(): void {
+    if (this.isPlacingOrder) return;
+    this.isPlacingOrder = true;
     console.log('Place Order Clicked');
-    this.orderRequest ={
-      cartId : this.cart.id
+    this.orderRequest = {
+      cartId: this.cart.id
     };
-    this.checkOutService.placeOrder(this.orderRequest).subscribe(data=>{
-      
+    this.checkOutService.placeOrder(this.orderRequest).subscribe(data => {
+      this.isPlacingOrder = false;
       this.router.navigate(['/orders']);
+    }, ex => {
+      this.isPlacingOrder = false;
     });
   }
 

@@ -72,7 +72,7 @@
 
         <button
           class="btn btn-success btn-lg mt-3"
-          (click)="placeOrder()">
+          (click)="placeOrder()" [disabled]="isPlacingOrder">
 
           Place Order
 
